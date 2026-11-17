@@ -1,0 +1,210 @@
+---
+import { sessions } from '../data/event';
+
+// Enero de 2027 empieza en viernes. Semana de lunes a domingo (convención LATAM).
+const firstWeekday = 4; // 0 = lunes … 4 = viernes
+const daysInMonth = 31;
+const weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+const sessionByDay = new Map(sessions.map((s, i) => [s.day, { ...s, index: i }]));
+const totalCells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+const cells = Array.from({ length: totalCells }, (_, i) => {
+  const day = i - firstWeekday + 1;
+  // --d: distancia diagonal (fila + columna) para la cascada de entrada
+  const d = Math.floor(i / 7) + (i % 7);
+  return { day: day >= 1 && day <= daysInMonth ? day : null, d };
+});
+---
+
+<figure class="cal">
+  <figcaption class="cal__head">
+    <span>Enero</span>
+    <span>2027</span>
+  </figcaption>
+  <div class="cal__grid">
+    {weekdays.map((d) => <span class="cal__wd" aria-hidden="true">{d}</span>)}
+    {
+      cells.map(({ day, d }) => {
+        if (day === null) return <span class="cal__cell cal__cell--empty" aria-hidden="true" />;
+        const s = sessionByDay.get(day);
+        return s ? (
+          <a
+            class="cal__cell cal__cell--on"
+            href={`#sesion-${s.day}`}
+            style={`--d:${d}; --i:${s.index}`}
+          >
+            <span class="cal__num">{day}</span>
+            <span class="visually-hidden">
+              de enero, {s.weekday.toLowerCase()}: {s.title}{s.subtitle ? `. ${s.subtitle}` : ''}
+            </span>
+            <span class="cal__tag" aria-hidden="true">
+              {s.partner === 'khomp' ? 'Khomp' : 'Five9'}
+            </span>
+            <span class="cal__tip" aria-hidden="true">
+              <span class="cal__tip-k">Sesión {s.index + 1}</span>
+              {s.title}
+            </span>
+          </a>
+        ) : (
+          <span class="cal__cell" style={`--d:${d}`} aria-hidden="true">
+            <span class="cal__num">{day}</span>
+          </span>
+        );
+      })
+    }
+  </div>
+</figure>
+
+<style>
+  .cal {
+    margin: 0;
+    width: 100%;
+    max-width: 30rem;
+  }
+  .cal__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line-dark);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    animation: fade 500ms ease both 250ms;
+  }
+  .cal__head span:last-child {
+    color: var(--fog);
+  }
+  .cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 2px;
+  }
+  .cal__wd {
+    padding: 0.6rem 0 0.4rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--fog);
+    text-align: center;
+    animation: fade 500ms ease both 300ms;
+  }
+
+  .cal__cell {
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: var(--ink-2);
+    color: rgb(255 255 255 / 0.52);
+    text-decoration: none;
+    /* Cascada diagonal: las casillas se "construyen" como píxeles */
+    animation: build 420ms var(--ease-out) both;
+    animation-delay: calc(300ms + var(--d) * 45ms);
+  }
+  .cal__cell--empty {
+    background: transparent;
+    animation: none;
+  }
+  .cal__num {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 0.9rem + 1.4vw, 1.875rem);
+    line-height: 1;
+  }
+
+  /* Días de sesión: se construyen y luego se encienden en orden 6 → 7 → 14 */
+  .cal__cell--on {
+    color: #fff;
+    background: var(--signal);
+    animation:
+      build 420ms var(--ease-out) both,
+      light-up 520ms var(--ease-out) both;
+    animation-delay:
+      calc(300ms + var(--d) * 45ms),
+      calc(1000ms + var(--i) * 240ms);
+    transition: background-color 160ms ease;
+  }
+  .cal__tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.3rem;
+    font-size: clamp(0.5625rem, 0.5rem + 0.25vw, 0.6875rem);
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.01em;
+    animation: fade 300ms ease both;
+    animation-delay: calc(1250ms + var(--i) * 240ms);
+  }
+
+  /* Etiqueta con el nombre de la sesión (hover en puntero fino, y siempre con foco de teclado) */
+  .cal__tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    width: max-content;
+    max-width: 12rem;
+    padding: 0.55rem 0.7rem;
+    background: #fff;
+    color: var(--ink);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 4px;
+    transition:
+      opacity 150ms ease,
+      translate 200ms var(--ease-out);
+  }
+  .cal__tip-k {
+    display: block;
+    font-weight: 500;
+    color: var(--graphite);
+  }
+  .cal__cell--on:focus-visible .cal__tip {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cal__cell--on:hover {
+      background: var(--signal-press);
+    }
+    .cal__cell--on:hover .cal__tip {
+      opacity: 1;
+      translate: -50% 0;
+    }
+  }
+
+  @keyframes build {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes light-up {
+    from {
+      background: var(--ink-2);
+      color: rgb(255 255 255 / 0.52);
+    }
+    55% {
+      background: #3d5bff;
+    }
+    /* sin `to`: termina en el estilo real del elemento, así el hover sigue funcionando */
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .cal__tag {
+      display: none;
+    }
+  }
+</style>

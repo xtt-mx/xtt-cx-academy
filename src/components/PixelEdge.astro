@@ -1,0 +1,72 @@
+---
+/**
+ * Borde pixelado entre el hero (oscuro) y el contenido (claro).
+ * Retoma la construcción en bloques de la "H" de Heynow.
+ * - Con scroll-driven animations: los bloques se rellenan al hacer scroll (sin JS).
+ * - Sin soporte o con reduced-motion: queda como una escalera estática.
+ */
+// 32 × 3: franja baja (~9 % del ancho) para que, ya llena, no deje un hueco grande.
+const cols = 32;
+const rows = 3;
+
+// Pseudoaleatorio determinista: el patrón es el mismo en cada build.
+const rand = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+const staticThreshold = [0.2, 0.55, 1]; // por fila, de arriba a abajo
+
+const cells = Array.from({ length: cols * rows }, (_, i) => {
+  const row = Math.floor(i / cols);
+  const fromBottom = rows - 1 - row;
+  const r = rand(i + 1);
+  return {
+    on: r < staticThreshold[row] ? 1 : 0,
+    start: Math.round(4 + fromBottom * 13 + r * 16), // % del rango `cover`
+  };
+});
+---
+
+<div class="px" aria-hidden="true" style={`--cols:${cols}`}>
+  {cells.map((c) => <span class={c.on ? 'on' : undefined} style={`--s:${c.start}%`} />)}
+</div>
+
+<style>
+  .px {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    background: var(--ink);
+    view-timeline: --px block;
+  }
+  .px span {
+    aspect-ratio: 1;
+    background: var(--paper);
+    /* La sombra de 1px tapa las costuras entre bloques (anchos fraccionarios) */
+    box-shadow: 0 0 0 1px var(--paper);
+    /* Estado estático por defecto: escalera de bloques */
+    opacity: 0;
+  }
+  .px span.on {
+    opacity: 1;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .px span,
+      .px span.on {
+        /* steps(1): cada bloque se enciende de golpe, como un píxel */
+        animation: px-fill steps(1, end) both;
+        animation-timeline: --px;
+        animation-range: cover var(--s) cover calc(var(--s) + 1%);
+      }
+      @keyframes px-fill {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import Hero from '../components/Hero.astro';
+import Modules from '../components/Modules.astro';
+import Register from '../components/Register.astro';
+import Footer from '../components/Footer.astro';
+import PixelEdge from '../components/PixelEdge.astro';
+import { event } from '../data/event';
+import { asset } from '../lib/asset';
+
+const title = `${event.name} ${event.year} | XTT × Heynow`;
+const description =
+  '3 sesiones en línea para partners de XTT: integraciones de Heynow con Five9 y Khomp. 6, 7 y 14 de enero de 2027. Regístrate gratis.';
+const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <meta name="theme-color" content="#060607" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="preload" href={asset('brand/heynow-wordmark.webp')} as="image" />
+  </head>
+  <body>
+    <a class="skip" href="#registro">Ir al registro</a>
+    <Hero />
+    <PixelEdge />
+    <main>
+      <Modules />
+      <Register />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,73 @@
+---
+import Lockup from './Lockup.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <Lockup size="lg" />
+    <p class="foot__note">
+      Heynow Partner Academy es un programa de capacitación de XTT para su red de partners.
+    </p>
+    <ul class="foot__links">
+      <li><a href="https://xtt.com.mx/" rel="noopener">xtt.com.mx</a></li>
+      <li><a href="https://heynowagents.ai/" rel="noopener">heynowagents.ai</a></li>
+    </ul>
+    <p class="foot__legal">© {year} XTT. Five9 y Khomp son marcas de sus respectivos titulares.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding-block: clamp(3.5rem, 7vw, 6rem) 2rem;
+    color: #fff;
+  }
+  .foot__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem 3rem;
+    align-items: end;
+  }
+  .foot__note {
+    grid-column: 1;
+    max-width: 40ch;
+    color: var(--fog);
+  }
+  .foot__links {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    text-align: right;
+  }
+  .foot__links a {
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-dark);
+    padding-bottom: 0.1rem;
+    transition: border-color 160ms ease;
+  }
+  .foot__links a:hover {
+    border-color: #fff;
+  }
+  .foot__legal {
+    grid-column: 1 / -1;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    font-size: var(--step--1);
+    color: var(--fog);
+  }
+  @media (max-width: 640px) {
+    .foot__inner {
+      grid-template-columns: 1fr;
+    }
+    .foot__links {
+      grid-column: 1;
+      grid-row: auto;
+      text-align: left;
+    }
+  }
+</style>

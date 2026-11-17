@@ -1,0 +1,216 @@
+---
+import { event } from '../data/event';
+import Lockup from './Lockup.astro';
+import Calendar from './Calendar.astro';
+---
+
+<header class="top wrap">
+  <a href="https://xtt.com.mx/" class="top__brand" aria-label="XTT, ir al sitio">
+    <Lockup />
+  </a>
+  <a href="#registro" class="top__cta">Registrarme</a>
+</header>
+
+<section class="hero wrap on-dark" aria-labelledby="titulo">
+  <div class="hero__text">
+    <h1 id="titulo" class="hero__title">
+      <span class="line hero__brand" style="--i:0"><span>Heynow</span></span>
+      <span class="line" style="--i:1"><span>Partner</span></span>
+      <span class="line" style="--i:2"><span>Academy</span></span>
+      <span class="line hero__year" style="--i:3"><span>{event.year}</span></span>
+    </h1>
+    <p class="hero__tagline">{event.tagline}</p>
+
+    <dl class="facts">
+      <div>
+        <dt>Fechas</dt>
+        <dd>6, 7 y 14 de enero</dd>
+      </div>
+      <div>
+        <dt>Duración</dt>
+        <dd>{event.duration}</dd>
+      </div>
+      <div>
+        <dt>Modalidad</dt>
+        <dd>{event.format}</dd>
+      </div>
+      <div>
+        <dt>Horario</dt>
+        <dd>{event.time || 'Por confirmar'}</dd>
+      </div>
+    </dl>
+
+    <a class="btn hero__cta" href="#registro">Asegura tu lugar</a>
+  </div>
+
+  <div class="hero__cal">
+    <Calendar />
+  </div>
+</section>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+  .top__brand {
+    color: #fff;
+    text-decoration: none;
+  }
+  .top__cta {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line-dark);
+    background: linear-gradient(#fff, #fff) left / 0% 100% no-repeat;
+    transition:
+      border-color 160ms ease,
+      background-size 240ms var(--ease-out),
+      color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .top__cta:hover {
+      border-color: #fff;
+      background-size: 100% 100%;
+      color: var(--ink);
+    }
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 6rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 1rem + 6vw, 7rem) calc(var(--section) * 0.6);
+  }
+
+  .hero__title {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-display);
+    line-height: 0.86;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+  }
+  .hero__brand {
+    font-size: 0.42em;
+    line-height: 1;
+    color: var(--fog);
+    margin-bottom: 0.12em;
+    letter-spacing: 0.02em;
+  }
+  .hero__year {
+    color: var(--signal-soft);
+  }
+
+  /* Entrada: cada línea sube desde una máscara (solo transform, sin saltos de layout).
+     clip-path recorta solo por abajo, así los glifos altos no se cortan arriba. */
+  .line {
+    display: block;
+    clip-path: inset(-0.25em -0.1em 0 -0.1em);
+  }
+  .line > span {
+    display: block;
+    animation: rise 900ms var(--ease-out) both;
+    animation-delay: calc(80ms + var(--i) * 90ms);
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  /* El resto del hero entra después del título, con un desplazamiento mínimo */
+  .hero__tagline,
+  .facts,
+  .hero__cta {
+    animation: settle 700ms var(--ease-out) both;
+  }
+  .hero__tagline {
+    animation-delay: 520ms;
+  }
+  .facts {
+    animation-delay: 600ms;
+  }
+  .hero__cta {
+    animation-delay: 680ms;
+  }
+  .top {
+    animation: fade 600ms ease both;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .hero__tagline {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: 30ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: #e6e6ea;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    gap: 1.1rem clamp(1.5rem, 4vw, 3.5rem);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .facts dt {
+    font-size: var(--step--1);
+    color: var(--fog);
+  }
+  .facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+
+  .hero__cta {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .hero__cal {
+    justify-self: end;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .hero__cal {
+      justify-self: start;
+      justify-content: flex-start;
+      order: 2;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .top__cta {
+      display: none;
+    }
+    .hero__cta {
+      width: 100%;
+    }
+  }
+</style>

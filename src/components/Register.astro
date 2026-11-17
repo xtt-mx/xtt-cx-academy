@@ -1,0 +1,546 @@
+---
+import { event, sessions, countries } from '../data/event';
+
+const endpoint = event.registrationEndpoint;
+const simulate = import.meta.env.DEV && !endpoint;
+---
+
+<section id="registro" class="register" aria-labelledby="registro-titulo">
+  <div class="wrap register__inner">
+    <div class="register__pitch">
+      <h2 id="registro-titulo" class="register__title">¡Regístrate y asegura tu lugar!</h2>
+      <p class="register__closing">{event.closing}</p>
+      <ul class="register__dates">
+        {
+          sessions.map((s) => (
+            <li>
+              <span class="register__day">{s.day} ene</span>
+              <span>{s.title}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="register__panel">
+      <form
+        class="form"
+        novalidate
+        data-endpoint={endpoint}
+        data-simulate={simulate ? 'true' : undefined}
+      >
+        <div class="field">
+          <label for="f-nombre">Nombre completo</label>
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required maxlength="120" />
+          <p class="field__error" id="f-nombre-err"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-email">Email corporativo</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" />
+          <p class="field__error" id="f-email-err"></p>
+        </div>
+
+        <div class="form__pair">
+          <div class="field">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" name="empresa" type="text" autocomplete="organization" required maxlength="120" />
+            <p class="field__error" id="f-empresa-err"></p>
+          </div>
+          <div class="field">
+            <label for="f-cargo">Cargo</label>
+            <input id="f-cargo" name="cargo" type="text" autocomplete="organization-title" required maxlength="120" />
+            <p class="field__error" id="f-cargo-err"></p>
+          </div>
+        </div>
+
+        <div class="form__pair">
+          <div class="field">
+            <label for="f-pais">País</label>
+            <select id="f-pais" name="pais" autocomplete="country-name" required>
+              <option value="" selected disabled>Selecciona</option>
+              {countries.map((c) => <option value={c}>{c}</option>)}
+            </select>
+            <p class="field__error" id="f-pais-err"></p>
+          </div>
+          <div class="field">
+            <label for="f-tel">Teléfono / WhatsApp <span class="field__opt">(opcional)</span></label>
+            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" />
+            <p class="field__error" id="f-tel-err"></p>
+          </div>
+        </div>
+
+        <fieldset class="field sessions" aria-describedby="f-sesiones-err">
+          <legend>¿A qué sesiones asistirás?</legend>
+          {
+            sessions.map((s) => (
+              <label class="check">
+                <input type="checkbox" name="sesiones" value={`${s.day} ene: ${s.title}`} checked />
+                <span class="check__box" aria-hidden="true" />
+                <span class="check__text">
+                  <strong>{s.day} de enero</strong> {s.title}
+                </span>
+              </label>
+            ))
+          }
+          <p class="field__error" id="f-sesiones-err"></p>
+        </fieldset>
+
+        <!-- Honeypot anti-spam: invisible para personas -->
+        <div class="hp" aria-hidden="true">
+          <label for="f-web">No llenar</label>
+          <input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button class="btn form__submit" type="submit">Registrarme</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+        <p class="form__legal">
+          Al registrarte, XTT usará tus datos solo para enviarte información y accesos de estas sesiones.
+        </p>
+      </form>
+
+      <div class="done" hidden tabindex="-1">
+        <!-- La "H" de Heynow se ensambla bloque a bloque (CSS; arranca al mostrarse el panel) -->
+        <svg class="done__h" viewBox="0 0 479 595" aria-hidden="true">
+          <rect style="--x:-160px; --y:-120px; --r:-18deg; --k:0" x="0" y="0" width="99" height="255" />
+          <rect style="--x:150px; --y:-170px; --r:14deg; --k:1" x="380" y="0" width="99" height="255" />
+          <rect class="done__bar" style="--x:40px; --y:-220px; --r:-8deg; --k:2" x="99" y="255" width="281" height="78" />
+          <rect style="--x:-190px; --y:110px; --r:20deg; --k:3" x="0" y="333" width="99" height="262" />
+          <rect style="--x:170px; --y:140px; --r:-16deg; --k:4" x="380" y="333" width="99" height="262" />
+        </svg>
+        <p class="done__title">Tu lugar está reservado.</p>
+        <p class="done__text">
+          Te escribiremos a <strong class="done__email"></strong> con los detalles de acceso.
+        </p>
+        <ul class="done__list"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.register .form');
+  const done = document.querySelector<HTMLElement>('.register .done');
+
+  if (form && done) {
+    const status = form.querySelector<HTMLElement>('.form__status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.form__submit')!;
+    const endpoint = form.dataset.endpoint ?? '';
+    const simulate = form.dataset.simulate === 'true';
+
+    const messages: Record<string, string> = {
+      nombre: 'Escribe tu nombre completo.',
+      email: 'Escribe un email válido, por ejemplo nombre@empresa.com.',
+      empresa: 'Escribe el nombre de tu empresa.',
+      cargo: 'Escribe tu cargo.',
+      pais: 'Selecciona tu país.',
+      telefono: 'Revisa el número de teléfono.',
+    };
+
+    const setError = (el: HTMLInputElement | HTMLSelectElement, msg: string) => {
+      const err = document.getElementById(`${el.id}-err`);
+      if (err) err.textContent = msg;
+      el.toggleAttribute('aria-invalid', Boolean(msg));
+      if (msg) el.setAttribute('aria-describedby', `${el.id}-err`);
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type=checkbox]):not([name=website]), select')];
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name=sesiones]')];
+    const sessionsErr = document.getElementById('f-sesiones-err')!;
+
+    const validateField = (el: HTMLInputElement | HTMLSelectElement) => {
+      el.value = el.value.trimStart();
+      const ok = el.checkValidity();
+      setError(el, ok ? '' : messages[el.name] ?? 'Revisa este campo.');
+      return ok;
+    };
+    const validateSessions = () => {
+      const ok = boxes.some((b) => b.checked);
+      sessionsErr.textContent = ok ? '' : 'Elige al menos una sesión.';
+      return ok;
+    };
+
+    fields.forEach((el) => {
+      el.addEventListener('blur', () => el.value && validateField(el));
+      el.addEventListener('input', () => el.hasAttribute('aria-invalid') && validateField(el));
+    });
+    boxes.forEach((b) => b.addEventListener('change', validateSessions));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      status.classList.remove('is-error');
+
+      const results = fields.map(validateField);
+      const sessionsOk = validateSessions();
+      if (results.includes(false) || !sessionsOk) {
+        const firstBad = fields.find((_, i) => !results[i]);
+        (firstBad ?? boxes[0]).focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (data.get('website')) return; // bot
+
+      const chosen = data.getAll('sesiones').map(String);
+      const body = new URLSearchParams({
+        nombre: String(data.get('nombre')).trim(),
+        email: String(data.get('email')).trim().toLowerCase(),
+        empresa: String(data.get('empresa')).trim(),
+        cargo: String(data.get('cargo')).trim(),
+        pais: String(data.get('pais')),
+        telefono: String(data.get('telefono') ?? '').trim(),
+        sesiones: chosen.join(' | '),
+        origen: location.href,
+      });
+
+      submit.disabled = true;
+      submit.textContent = 'Enviando…';
+
+      try {
+        if (simulate) {
+          await new Promise((r) => setTimeout(r, 700));
+        } else {
+          if (!endpoint) throw new Error('missing-endpoint');
+          const res = await fetch(endpoint, { method: 'POST', body });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.result !== 'success') throw new Error(json.error || 'request-failed');
+        }
+
+        done.querySelector('.done__email')!.textContent = body.get('email');
+        const list = done.querySelector('.done__list')!;
+        list.replaceChildren(
+          ...chosen.map((c) => {
+            const li = document.createElement('li');
+            li.textContent = c;
+            return li;
+          }),
+        );
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch (err) {
+        status.classList.add('is-error');
+        status.textContent =
+          'No pudimos registrar tus datos. Revisa tu conexión e inténtalo de nuevo en unos segundos.';
+        console.error('[registro]', err);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Registrarme';
+      }
+    });
+  }
+</script>
+
+<style>
+  .register {
+    background: var(--paper);
+    color: var(--ink);
+    padding-bottom: var(--section);
+  }
+  .register__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2.5rem, 6vw, 7rem);
+    padding-top: clamp(3rem, 6vw, 5rem);
+    border-top: 2px solid var(--ink);
+  }
+
+  .register__pitch {
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+  }
+  .register__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3rem, 2rem + 4.5vw, 6rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    max-width: 9ch;
+  }
+  .register__closing {
+    margin-top: 1.5rem;
+    max-width: 32ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--graphite);
+  }
+  .register__dates {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line-light);
+  }
+  .register__dates li {
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line-light);
+    font-size: var(--step--1);
+  }
+  .register__day {
+    min-width: 3.75rem;
+    font-weight: 600;
+    color: var(--signal-ink);
+  }
+
+  /* Formulario */
+  .form {
+    display: grid;
+    gap: 1.35rem;
+  }
+  .form__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.35rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .field label,
+  .sessions legend {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .field__opt {
+    font-weight: 400;
+    color: var(--graphite);
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 0.95rem;
+    border: 1px solid rgb(6 6 7 / 0.28);
+    border-radius: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 400 var(--step-0) / 1.2 var(--font-text);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+    appearance: none;
+  }
+  .field select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+      linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 1.25rem) 52%, calc(100% - 0.9rem) 52%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    padding-right: 2.5rem;
+  }
+  .field input:hover,
+  .field select:hover {
+    border-color: rgb(6 6 7 / 0.5);
+  }
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--signal-ink);
+    box-shadow: inset 0 0 0 1px var(--signal-ink);
+  }
+  .field [aria-invalid] {
+    border-color: var(--danger);
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+  .field__error {
+    min-height: 0;
+    font-size: var(--step--1);
+    color: var(--danger);
+  }
+  .field__error:empty {
+    display: none;
+  }
+
+  .sessions {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .sessions legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+  }
+  .check {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line-light);
+    cursor: pointer;
+  }
+  .check:last-of-type {
+    border-bottom: 1px solid var(--line-light);
+  }
+  .check input {
+    position: absolute;
+    opacity: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+  }
+  .check__box {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .check__box::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.3rem;
+    border: solid #fff;
+    border-width: 0 0 2px 2px;
+    rotate: -45deg;
+    translate: 0 -0.08rem;
+    opacity: 0;
+  }
+  .check input:checked + .check__box {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+  .check input:checked + .check__box::after {
+    opacity: 1;
+  }
+  .check input:focus-visible + .check__box {
+    outline: 2px solid var(--signal-ink);
+    outline-offset: 2px;
+  }
+  .check__text strong {
+    font-weight: 600;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__submit {
+    justify-self: start;
+    min-width: 14rem;
+    margin-top: 0.5rem;
+  }
+  .form__status:empty {
+    display: none;
+  }
+  .form__status.is-error {
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--danger);
+    background: #fff;
+    color: var(--danger);
+    font-size: var(--step--1);
+  }
+  .form__legal {
+    font-size: var(--step--1);
+    color: var(--graphite);
+    max-width: 52ch;
+  }
+
+  /* Confirmación */
+  .done {
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: var(--ink);
+    color: #fff;
+    outline: none;
+  }
+  .done__h {
+    width: 4.25rem;
+    height: auto;
+    margin-bottom: 1.75rem;
+    overflow: visible;
+    fill: #fff;
+  }
+  .done__h rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: assemble 640ms var(--ease-out) both;
+    animation-delay: calc(80ms + var(--k) * 70ms);
+  }
+  /* El travesaño se ilumina en azul al encajar y vuelve al blanco */
+  .done__h .done__bar {
+    animation:
+      assemble 640ms var(--ease-out) both,
+      bar-flash 900ms ease both;
+    animation-delay: 220ms, 760ms;
+  }
+  @keyframes assemble {
+    from {
+      opacity: 0;
+      transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.6);
+    }
+  }
+  @keyframes bar-flash {
+    40% {
+      fill: var(--signal-soft);
+    }
+  }
+  .done__title,
+  .done__text,
+  .done__list {
+    animation: done-in 500ms var(--ease-out) both;
+  }
+  .done__title {
+    animation-delay: 650ms;
+  }
+  .done__text {
+    animation-delay: 740ms;
+  }
+  .done__list {
+    animation-delay: 820ms;
+  }
+  @keyframes done-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .done__title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .done__text {
+    margin-top: 1rem;
+    color: #e6e6ea;
+  }
+  .done__list {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-dark);
+  }
+  .done__list li {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line-dark);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 900px) {
+    .register__inner {
+      grid-template-columns: 1fr;
+    }
+    .register__pitch {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
+    .form__pair {
+      grid-template-columns: 1fr;
+    }
+    .form__submit {
+      width: 100%;
+    }
+  }
+</style>
