@@ -1,11 +1,13 @@
 /**
  * XTT CX Academy 2027: receptor de registros.
  *
- * Pega este archivo en Extensiones > Apps Script de la hoja de cálculo
- * donde quieres recibir los registros e impleméntalo como "Aplicación web"
- * (ver README.md del proyecto).
+ * Proyecto de Apps Script implementado como "Aplicación web" (ver README.md).
+ * Escribe en la hoja indicada por SHEET_ID; si SHEET_ID está vacío y el script
+ * está vinculado a una hoja (Extensiones > Apps Script), usa esa hoja.
  */
 
+// Hoja "XTT CX Academy 2027 · Registros"
+const SHEET_ID = '1BlUV59ol0x4eh7jYoB2iRq_NOEHsfeBdpKsEQsG0jf8';
 const SHEET_NAME = 'Registros';
 const SEND_CONFIRMATION = true; // envía un correo de confirmación al partner registrado
 const EVENT_NAME = 'XTT CX Academy 2027';
@@ -30,10 +32,17 @@ function doPost(e) {
     sheet.appendRow([
       new Date(),
       clean(p.nombre), clean(p.email).toLowerCase(), clean(p.empresa), clean(p.cargo),
-      clean(p.pais), clean(p.telefono), clean(p.sesiones), clean(p.origen),
+      clean(p.pais), asText(p.telefono), clean(p.sesiones), clean(p.origen),
     ]);
 
-    if (SEND_CONFIRMATION) sendConfirmation(p);
+    // Si el correo falla (p. ej. cuota diaria), el registro ya quedó guardado.
+    if (SEND_CONFIRMATION) {
+      try {
+        sendConfirmation(p);
+      } catch (mailErr) {
+        console.error('Correo de confirmación no enviado: ' + mailErr);
+      }
+    }
     return json({ result: 'success' });
   } catch (err) {
     return json({ result: 'error', error: String(err) });
@@ -48,7 +57,7 @@ function doGet() {
 }
 
 function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
@@ -77,6 +86,12 @@ function sendConfirmation(p) {
 function clean(v) {
   const s = String(v || '').trim().slice(0, 300);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+/** Guarda el valor como texto (teléfonos: conserva +, ceros y espacios). */
+function asText(v) {
+  const s = String(v || '').trim().slice(0, 40);
+  return s ? "'" + s : '';
 }
 
 function json(obj) {

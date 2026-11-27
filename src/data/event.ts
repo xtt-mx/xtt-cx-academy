@@ -29,7 +29,8 @@ export const event = {
   cta: 'Regístrate aquí',
 
   // URL del Web App de Google Apps Script (ver README). Vacío = envío simulado en desarrollo.
-  registrationEndpoint: '',
+  registrationEndpoint:
+    'https://script.google.com/macros/s/AKfycbyr0OFvx9_oTMthBOq3wgXwzY1r032og6rmmIXfT5C-wEqLiU7oniUP7wsF_GMHtxQ9pA/exec',
 } as const;
 
 export type Brand = 'five9' | 'heynow' | 'khomp';
