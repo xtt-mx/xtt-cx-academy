@@ -1,5 +1,5 @@
 /**
- * Heynow Partner Academy 2027: receptor de registros.
+ * XTT CX Academy 2027: receptor de registros.
  *
  * Pega este archivo en Extensiones > Apps Script de la hoja de cálculo
  * donde quieres recibir los registros e impleméntalo como "Aplicación web"
@@ -8,7 +8,7 @@
 
 const SHEET_NAME = 'Registros';
 const SEND_CONFIRMATION = true; // envía un correo de confirmación al partner registrado
-const EVENT_NAME = 'Heynow Partner Academy 2027';
+const EVENT_NAME = 'XTT CX Academy 2027';
 
 const HEADERS = [
   'Fecha de registro', 'Nombre', 'Email', 'Empresa', 'Cargo', 'País', 'Teléfono', 'Sesiones', 'Origen',

@@ -1,55 +1,81 @@
 ---
 import { event, sessions } from '../data/event';
-import { asset } from '../lib/asset';
+import { brands } from '../lib/brands';
 
-const partnerLogo = {
-  // scale iguala el peso óptico: el wordmark de Khomp es más fino que el de Five9
-  five9: { src: asset('brand/five9.svg'), label: 'Five9', ratio: 3.0, scale: 1 },
-  khomp: { src: asset('brand/khomp.svg'), label: 'Khomp', ratio: 3.3, scale: 1.3 },
-} as const;
+const ecosystem = ['five9', 'heynow', 'khomp'] as const;
 ---
 
 <section class="intro" aria-label="Sobre el programa">
   <div class="wrap intro__inner">
-    <p class="intro__text">{event.intro}</p>
+    <p class="intro__lead">{event.intro.lead}</p>
+    <div class="intro__body">
+      {event.intro.body.map((p) => <p>{p}</p>)}
+    </div>
+
+    <div class="eco">
+      <p class="eco__label">Ecosistema XTT</p>
+      <ul class="eco__logos">
+        {
+          ecosystem.map((b) => (
+            <li>
+              <span
+                class="logo eco__logo"
+                role="img"
+                aria-label={brands[b].label}
+                style={`--src:url("${brands[b].src}"); --ratio:${brands[b].ratio}; --scale:${brands[b].scale}`}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>
 
-<section class="modules" aria-labelledby="modulos">
+<section class="modules" aria-labelledby="programa">
   <div class="wrap">
-    <h2 id="modulos" class="modules__title">Conoce nuestros módulos</h2>
+    <h2 id="programa" class="modules__title">{event.programTitle}</h2>
 
     <ol class="agenda">
       {
-        sessions.map((s, i) => {
-          const logo = partnerLogo[s.partner];
-          return (
-            <li class="row" id={`sesion-${s.day}`}>
-              <p class="row__date">
-                <span class="row__day">
-                  <span>{String(s.day).padStart(2, '0')}</span>
-                </span>
-                <span class="row__month">
-                  Ene
-                  <span class="row__weekday">{s.weekday}</span>
-                </span>
-              </p>
-              <div class="row__body">
-                <p class="row__index">
-                  Sesión {i + 1} de {sessions.length}
-                </p>
-                <h3 class="row__title">{s.title}</h3>
-                {s.subtitle && <p class="row__subtitle">{s.subtitle}</p>}
-              </div>
-              <span
-                class="logo row__logo"
-                role="img"
-                aria-label={logo.label}
-                style={`--src:url("${logo.src}"); --ratio:${logo.ratio}; --scale:${logo.scale}`}
-              />
-            </li>
-          );
-        })
+        sessions.map((s, i) => (
+          <li class="row" id={`sesion-${s.day}`}>
+            <p class="row__date">
+              <span class="row__day">
+                <span>{String(s.day).padStart(2, '0')}</span>
+              </span>
+              <span class="row__month">
+                Ene
+                <span class="row__weekday">{s.weekday}</span>
+              </span>
+            </p>
+
+            <div class="row__body">
+              <p class="row__index">Día {i + 1}</p>
+              <h3 class="row__title">{s.title}</h3>
+              <p class="row__category">{s.category}</p>
+              <p class="row__desc">{s.description}</p>
+              <ul class:list={['row__topics', { 'row__topics--cols': s.topics.length > 5 }]}>
+                {s.topics.map((t) => <li>{t}</li>)}
+              </ul>
+            </div>
+
+            <ul class="row__logos" aria-label="Soluciones de la sesión">
+              {
+                s.brands.map((b) => (
+                  <li>
+                    <span
+                      class="logo row__logo"
+                      role="img"
+                      aria-label={brands[b].label}
+                      style={`--src:url("${brands[b].src}"); --ratio:${brands[b].ratio}; --scale:${brands[b].scale}`}
+                    />
+                  </li>
+                ))
+              }
+            </ul>
+          </li>
+        ))
       }
     </ol>
   </div>
@@ -61,6 +87,8 @@ const partnerLogo = {
     background: var(--paper);
     color: var(--ink);
   }
+
+  /* ---------- Intro ---------- */
   .intro {
     /* El borde pixelado ya separa las secciones: poco margen arriba */
     padding-block: calc(var(--section) * 0.4) calc(var(--section) * 0.6);
@@ -68,17 +96,60 @@ const partnerLogo = {
   .intro__inner {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: clamp(1.75rem, 3vw, 2.75rem);
   }
-  .intro__text {
+  .intro__lead {
     grid-column: 4 / -1;
-    max-width: 38ch;
+    max-width: 40ch;
     font-size: var(--step-2);
     line-height: 1.3;
-    font-weight: 450;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     text-wrap: pretty;
   }
+  .intro__body {
+    grid-column: 4 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 3rem);
+    max-width: 52rem;
+    color: var(--graphite);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
 
+  .eco {
+    grid-column: 4 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem clamp(1.5rem, 4vw, 3rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-light);
+  }
+  .eco__label {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .eco__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem clamp(1.5rem, 4vw, 3.25rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .eco__logo {
+    --h: calc(clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem) * var(--scale));
+    height: var(--h);
+    width: calc(var(--h) * var(--ratio));
+    color: var(--ink);
+  }
+
+  /* ---------- Programa ---------- */
   .modules {
     padding-bottom: calc(var(--section) * 0.7);
   }
@@ -101,10 +172,10 @@ const partnerLogo = {
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(7rem, 3fr) 7fr minmax(5rem, 2fr);
-    align-items: center;
+    grid-template-columns: minmax(7rem, 3fr) 7fr minmax(6rem, 2fr);
+    align-items: start;
     gap: clamp(1rem, 3vw, 3rem);
-    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: clamp(2rem, 4vw, 3.5rem);
     scroll-margin-top: 2rem;
   }
   /* Línea divisoria como pseudo-elemento para poder dibujarla con el scroll */
@@ -127,43 +198,6 @@ const partnerLogo = {
       background: rgb(10 45 255 / 0.1);
     }
   }
-  .row__day {
-    display: block;
-    clip-path: inset(-0.2em -0.1em 0 -0.1em);
-  }
-  .row__day > span {
-    display: block;
-  }
-
-  /* Ligado al scroll (sin JS): la línea se dibuja y el número sube desde su máscara.
-     Títulos y descripciones no se mueven. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .row {
-        view-timeline: --row block;
-      }
-      .row::after {
-        animation: draw linear both;
-        animation-timeline: --row;
-        animation-range: entry 10% cover 45%;
-      }
-      .row__day > span {
-        animation: day-rise linear both;
-        animation-timeline: --row;
-        animation-range: entry 0% entry 90%;
-      }
-      @keyframes draw {
-        from {
-          transform: scaleX(0);
-        }
-      }
-      @keyframes day-rise {
-        from {
-          transform: translateY(100%);
-        }
-      }
-    }
-  }
 
   .row__date {
     display: flex;
@@ -171,10 +205,15 @@ const partnerLogo = {
     gap: 0.6rem;
   }
   .row__day {
+    display: block;
+    clip-path: inset(-0.2em -0.1em 0 -0.1em);
     font-family: var(--font-display);
     font-size: clamp(4rem, 2.8rem + 5vw, 7.5rem);
     line-height: 0.8;
     color: var(--signal-ink);
+  }
+  .row__day > span {
+    display: block;
   }
   .row__month {
     display: flex;
@@ -194,44 +233,128 @@ const partnerLogo = {
 
   .row__index {
     font-size: var(--step--1);
-    color: var(--graphite);
+    font-weight: 700;
+    color: var(--signal-ink);
   }
   .row__title {
-    margin-top: 0.3rem;
-    font-size: var(--step-2);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-3);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
-  .row__subtitle {
-    margin-top: 0.4rem;
+  .row__category {
+    margin-top: 0.5rem;
     font-size: var(--step-1);
+    font-weight: 700;
+  }
+  .row__desc {
+    margin-top: 1rem;
+    max-width: 60ch;
     color: var(--graphite);
-    max-width: 34ch;
+    line-height: 1.6;
+  }
+  .row__topics {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    max-width: 60ch;
+  }
+  .row__topics li {
+    position: relative;
+    padding-left: 1.25rem;
+    line-height: 1.45;
+  }
+  /* Marcador cuadrado, como los bloques de la marca */
+  .row__topics li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--signal);
+  }
+  @media (min-width: 1100px) {
+    .row__topics--cols {
+      max-width: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
   }
 
-  .row__logo {
+  .row__logos {
     justify-self: end;
-    --h: calc(clamp(1.25rem, 1rem + 0.8vw, 1.75rem) * var(--scale));
+    display: grid;
+    justify-items: end;
+    gap: 1.1rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row__logo {
+    --h: calc(clamp(1.2rem, 1rem + 0.7vw, 1.6rem) * var(--scale));
     height: var(--h);
     width: calc(var(--h) * var(--ratio));
     color: var(--ink);
   }
 
+  /* Ligado al scroll (sin JS): la línea se dibuja y el número sube desde su máscara.
+     Títulos, descripciones y temas no se mueven. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .row {
+        view-timeline: --row block;
+      }
+      .row__date {
+        view-timeline: --date block;
+      }
+      .row::after {
+        animation: draw linear both;
+        animation-timeline: --row;
+        animation-range: cover 15% cover 55%;
+      }
+      .row__day > span {
+        animation: day-rise linear both;
+        animation-timeline: --date;
+        animation-range: entry 10% cover 35%;
+      }
+      @keyframes draw {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @keyframes day-rise {
+        from {
+          transform: translateY(100%);
+        }
+      }
+    }
+  }
+
   @media (max-width: 860px) {
-    .intro__text {
+    .intro__lead,
+    .intro__body,
+    .eco {
       grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 640px) {
+    .intro__body {
+      grid-template-columns: 1fr;
+    }
     .row {
       grid-template-columns: auto 1fr;
       grid-template-areas:
-        'date logo'
+        'date logos'
         'body body';
       align-items: end;
-      row-gap: 1rem;
+      row-gap: 1.25rem;
     }
     .row__date {
       grid-area: date;
@@ -239,9 +362,10 @@ const partnerLogo = {
     .row__body {
       grid-area: body;
     }
-    .row__logo {
-      grid-area: logo;
+    .row__logos {
+      grid-area: logos;
       align-self: center;
+      gap: 0.6rem;
     }
   }
 </style>

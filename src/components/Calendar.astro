@@ -35,13 +35,11 @@ const cells = Array.from({ length: totalCells }, (_, i) => {
           >
             <span class="cal__num">{day}</span>
             <span class="visually-hidden">
-              de enero, {s.weekday.toLowerCase()}: {s.title}{s.subtitle ? `. ${s.subtitle}` : ''}
+              de enero, {s.weekday.toLowerCase()}. Día {s.index + 1}: {s.title}, {s.category}
             </span>
-            <span class="cal__tag" aria-hidden="true">
-              {s.partner === 'khomp' ? 'Khomp' : 'Five9'}
-            </span>
+            <span class="cal__tag" aria-hidden="true">Día {s.index + 1}</span>
             <span class="cal__tip" aria-hidden="true">
-              <span class="cal__tip-k">Sesión {s.index + 1}</span>
+              <span class="cal__tip-k">Día {s.index + 1}</span>
               {s.title}
             </span>
           </a>
@@ -86,7 +84,7 @@ const cells = Array.from({ length: totalCells }, (_, i) => {
   .cal__wd {
     padding: 0.6rem 0 0.4rem;
     font-size: var(--step--1);
-    font-weight: 500;
+    font-weight: 400;
     color: var(--fog);
     text-align: center;
     animation: fade 500ms ease both 300ms;
@@ -132,7 +130,7 @@ const cells = Array.from({ length: totalCells }, (_, i) => {
     right: 0;
     bottom: 0.3rem;
     font-size: clamp(0.5625rem, 0.5rem + 0.25vw, 0.6875rem);
-    font-weight: 600;
+    font-weight: 700;
     text-align: center;
     letter-spacing: 0.01em;
     animation: fade 300ms ease both;
@@ -151,7 +149,7 @@ const cells = Array.from({ length: totalCells }, (_, i) => {
     background: #fff;
     color: var(--ink);
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     text-align: left;
     pointer-events: none;
@@ -163,7 +161,7 @@ const cells = Array.from({ length: totalCells }, (_, i) => {
   }
   .cal__tip-k {
     display: block;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--graphite);
   }
   .cal__cell--on:focus-visible .cal__tip {

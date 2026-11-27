@@ -7,48 +7,20 @@ interface Props {
 const { size = 'sm' } = Astro.props;
 ---
 
-<div class:list={['lockup', `lockup--${size}`]} role="img" aria-label="XTT y Heynow">
-  <span class="logo lockup__xtt" style={`--src:url("${asset('brand/xtt.svg')}")`}></span>
-  <span class="lockup__x" aria-hidden="true"></span>
-  <span class="logo lockup__heynow" style={`--src:url("${asset('brand/heynow-wordmark.webp')}")`}></span>
-</div>
+<span
+  class:list={['logo', 'lockup', `lockup--${size}`]}
+  role="img"
+  aria-label="XTT"
+  style={`--src:url("${asset('brand/xtt.svg')}")`}
+></span>
 
 <style>
   .lockup {
-    --h: 2.25rem;
-    display: flex;
-    align-items: center;
-    gap: calc(var(--h) * 0.42);
+    width: 2.5rem;
+    height: 2.5rem;
   }
   .lockup--lg {
-    --h: clamp(2.75rem, 2rem + 2vw, 4rem);
-  }
-  .lockup__xtt {
-    width: var(--h);
-    height: var(--h);
-  }
-  /* El wordmark de Heynow mide 4:1; su altura de x se iguala ópticamente al bloque de XTT. */
-  .lockup__heynow {
-    width: calc(var(--h) * 2.6);
-    height: calc(var(--h) * 0.65);
-  }
-  /* Signo × construido con dos trazos, sin depender de la fuente */
-  .lockup__x {
-    position: relative;
-    width: calc(var(--h) * 0.3);
-    height: calc(var(--h) * 0.3);
-    opacity: 0.55;
-  }
-  .lockup__x::before,
-  .lockup__x::after {
-    content: '';
-    position: absolute;
-    inset: 50% -12% auto;
-    height: 1.5px;
-    background: currentColor;
-    rotate: 45deg;
-  }
-  .lockup__x::after {
-    rotate: -45deg;
+    width: clamp(3rem, 2.2rem + 2vw, 4.25rem);
+    height: clamp(3rem, 2.2rem + 2vw, 4.25rem);
   }
 </style>

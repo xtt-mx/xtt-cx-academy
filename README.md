@@ -1,6 +1,6 @@
-# Heynow Partner Academy 2027: landing de registro
+# XTT CX Academy 2027: landing de registro
 
-Landing estática (Astro) para el registro a las 3 sesiones en línea de XTT × Heynow
+Landing estática (Astro) para el registro a las 3 sesiones en línea de XTT CX Academy
 (6, 7 y 14 de enero de 2027). Los registros llegan a una hoja de Google Sheets.
 
 ## Desarrollo
@@ -19,7 +19,7 @@ En desarrollo, si `registrationEndpoint` está vacío, el envío del formulario 
 
 ## 1. Conectar el formulario a Google Sheets (≈5 min)
 
-1. Crea una hoja de Google Sheets (p. ej. "Partner Academy 2027 · Registros").
+1. Crea una hoja de Google Sheets (p. ej. "XTT CX Academy 2027 · Registros").
 2. Menú **Extensiones → Apps Script**. Borra el contenido y pega `apps-script/Code.gs`. Guarda.
 3. **Implementar → Nueva implementación** → tipo **Aplicación web**:
    - Ejecutar como: **Yo**

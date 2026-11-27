@@ -1,5 +1,7 @@
-@import '@fontsource-variable/instrument-sans/wght.css';
+/* Tipografías de la marca XTT (xtt.com.mx): League Gothic + Lato */
 @import '@fontsource/league-gothic/latin-400.css';
+@import '@fontsource/lato/latin-400.css';
+@import '@fontsource/lato/latin-700.css';
 
 :root {
   /* Color — ver DESIGN.md */
@@ -19,7 +21,7 @@
 
   /* Tipografía */
   --font-display: 'League Gothic', 'Arial Narrow', sans-serif;
-  --font-text: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'Lato', ui-sans-serif, system-ui, sans-serif;
 
   --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
@@ -118,7 +120,7 @@ a {
   padding: 0.75rem 1rem;
   background: #fff;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 .skip:focus {
@@ -150,8 +152,8 @@ a {
     linear-gradient(var(--sweep), var(--sweep)) left / 0% 100% no-repeat,
     var(--signal);
   color: #fff;
-  font: 600 var(--step-0) / 1 var(--font-text);
-  letter-spacing: 0.005em;
+  font: 700 var(--step-0) / 1 var(--font-text);
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   transition:

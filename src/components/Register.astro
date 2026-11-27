@@ -1,20 +1,33 @@
 ---
 import { event, sessions, countries } from '../data/event';
+import { asset } from '../lib/asset';
 
 const endpoint = event.registrationEndpoint;
 const simulate = import.meta.env.DEV && !endpoint;
+
+// Bloques 3×3 que se ensamblan en el registro exitoso (desplazamiento de origen y giro)
+const blocks = [
+  [-260, -180, -20], [0, -280, 12], [250, -200, 18],
+  [-300, 10, 14], [0, 0, 0], [320, -10, -16],
+  [-240, 220, 10], [20, 300, -12], [270, 240, -22],
+];
 ---
 
 <section id="registro" class="register" aria-labelledby="registro-titulo">
   <div class="wrap register__inner">
     <div class="register__pitch">
-      <h2 id="registro-titulo" class="register__title">¡Regístrate y asegura tu lugar!</h2>
-      <p class="register__closing">{event.closing}</p>
+      <h2 id="registro-titulo" class="register__title">{event.closing.title}</h2>
+      <p class="register__closing">{event.closing.text}</p>
+      <p class="register__slogan">
+        {event.closing.slogan.map((l) => <span>{l}</span>)}
+      </p>
       <ul class="register__dates">
         {
-          sessions.map((s) => (
+          sessions.map((s, i) => (
             <li>
-              <span class="register__day">{s.day} ene</span>
+              <span class="register__day">
+                Día {i + 1} · {s.day} ene
+              </span>
               <span>{s.title}</span>
             </li>
           ))
@@ -78,7 +91,7 @@ const simulate = import.meta.env.DEV && !endpoint;
                 <input type="checkbox" name="sesiones" value={`${s.day} ene: ${s.title}`} checked />
                 <span class="check__box" aria-hidden="true" />
                 <span class="check__text">
-                  <strong>{s.day} de enero</strong> {s.title}
+                  <strong>{s.day} de enero</strong> {s.title}: {s.category}
                 </span>
               </label>
             ))
@@ -92,7 +105,7 @@ const simulate = import.meta.env.DEV && !endpoint;
           <input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
-        <button class="btn form__submit" type="submit">Registrarme</button>
+        <button class="btn form__submit" type="submit">{event.cta}</button>
         <p class="form__status" role="status" aria-live="polite"></p>
         <p class="form__legal">
           Al registrarte, XTT usará tus datos solo para enviarte información y accesos de estas sesiones.
@@ -100,14 +113,24 @@ const simulate = import.meta.env.DEV && !endpoint;
       </form>
 
       <div class="done" hidden tabindex="-1">
-        <!-- La "H" de Heynow se ensambla bloque a bloque (CSS; arranca al mostrarse el panel) -->
-        <svg class="done__h" viewBox="0 0 479 595" aria-hidden="true">
-          <rect style="--x:-160px; --y:-120px; --r:-18deg; --k:0" x="0" y="0" width="99" height="255" />
-          <rect style="--x:150px; --y:-170px; --r:14deg; --k:1" x="380" y="0" width="99" height="255" />
-          <rect class="done__bar" style="--x:40px; --y:-220px; --r:-8deg; --k:2" x="99" y="255" width="281" height="78" />
-          <rect style="--x:-190px; --y:110px; --r:20deg; --k:3" x="0" y="333" width="99" height="262" />
-          <rect style="--x:170px; --y:140px; --r:-16deg; --k:4" x="380" y="333" width="99" height="262" />
-        </svg>
+        <!-- 9 bloques se ensamblan en un cuadrado y se convierten en el logo de XTT
+             (CSS; arranca al mostrarse el panel) -->
+        <div class="done__mark" aria-hidden="true">
+          <svg class="done__blocks" viewBox="0 0 300 300">
+            {
+              blocks.map(([x, y, r], k) => (
+                <rect
+                  x={(k % 3) * 100}
+                  y={Math.floor(k / 3) * 100}
+                  width="100"
+                  height="100"
+                  style={`--x:${x}px; --y:${y}px; --r:${r}deg; --k:${k}`}
+                />
+              ))
+            }
+          </svg>
+          <span class="logo done__logo" style={`--src:url("${asset('brand/xtt.svg')}")`}></span>
+        </div>
         <p class="done__title">Tu lugar está reservado.</p>
         <p class="done__text">
           Te escribiremos a <strong class="done__email"></strong> con los detalles de acceso.
@@ -255,17 +278,31 @@ const simulate = import.meta.env.DEV && !endpoint;
   .register__title {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(3rem, 2rem + 4.5vw, 6rem);
-    line-height: 0.9;
+    font-size: clamp(2.75rem, 1.9rem + 3.4vw, 5rem);
+    line-height: 0.92;
     text-transform: uppercase;
-    max-width: 9ch;
+    max-width: 13ch;
+    text-wrap: balance;
   }
   .register__closing {
     margin-top: 1.5rem;
-    max-width: 32ch;
+    max-width: 40ch;
     font-size: var(--step-1);
-    line-height: 1.4;
+    line-height: 1.45;
     color: var(--graphite);
+  }
+  /* Lema de cierre: tres frases, una por línea */
+  .register__slogan {
+    margin-top: 1.75rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    color: var(--signal-ink);
+  }
+  .register__slogan span {
+    display: block;
   }
   .register__dates {
     list-style: none;
@@ -281,8 +318,9 @@ const simulate = import.meta.env.DEV && !endpoint;
     font-size: var(--step--1);
   }
   .register__day {
-    min-width: 3.75rem;
-    font-weight: 600;
+    flex: none;
+    min-width: 7.5rem;
+    font-weight: 700;
     color: var(--signal-ink);
   }
 
@@ -304,7 +342,7 @@ const simulate = import.meta.env.DEV && !endpoint;
   .field label,
   .sessions legend {
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
   }
   .field__opt {
     font-weight: 400;
@@ -415,7 +453,7 @@ const simulate = import.meta.env.DEV && !endpoint;
     outline-offset: 2px;
   }
   .check__text strong {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .hp {
@@ -454,35 +492,52 @@ const simulate = import.meta.env.DEV && !endpoint;
     color: #fff;
     outline: none;
   }
-  .done__h {
-    width: 4.25rem;
-    height: auto;
+  /* Marca de éxito: 9 bloques azules se ensamblan en un cuadrado
+     y se disuelven para revelar el logo de XTT */
+  .done__mark {
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
     margin-bottom: 1.75rem;
-    overflow: visible;
-    fill: #fff;
   }
-  .done__h rect {
+  .done__blocks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--signal);
+  }
+  .done__blocks rect {
     transform-box: fill-box;
     transform-origin: center;
-    animation: assemble 640ms var(--ease-out) both;
-    animation-delay: calc(80ms + var(--k) * 70ms);
-  }
-  /* El travesaño se ilumina en azul al encajar y vuelve al blanco */
-  .done__h .done__bar {
     animation:
-      assemble 640ms var(--ease-out) both,
-      bar-flash 900ms ease both;
-    animation-delay: 220ms, 760ms;
+      assemble 620ms var(--ease-out) both,
+      vanish 320ms ease forwards;
+    animation-delay: calc(80ms + var(--k) * 45ms), 900ms;
+  }
+  .done__logo {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+    animation: logo-in 420ms var(--ease-out) both 880ms;
   }
   @keyframes assemble {
     from {
       opacity: 0;
-      transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.6);
+      transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.5);
     }
   }
-  @keyframes bar-flash {
-    40% {
-      fill: var(--signal-soft);
+  @keyframes vanish {
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @keyframes logo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
     }
   }
   .done__title,
@@ -491,13 +546,13 @@ const simulate = import.meta.env.DEV && !endpoint;
     animation: done-in 500ms var(--ease-out) both;
   }
   .done__title {
-    animation-delay: 650ms;
+    animation-delay: 1000ms;
   }
   .done__text {
-    animation-delay: 740ms;
+    animation-delay: 1080ms;
   }
   .done__list {
-    animation-delay: 820ms;
+    animation-delay: 1160ms;
   }
   @keyframes done-in {
     from {

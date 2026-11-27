@@ -8,18 +8,20 @@ import Calendar from './Calendar.astro';
   <a href="https://xtt.com.mx/" class="top__brand" aria-label="XTT, ir al sitio">
     <Lockup />
   </a>
-  <a href="#registro" class="top__cta">Registrarme</a>
+  <a href="#registro" class="top__cta">Regístrate</a>
 </header>
 
 <section class="hero wrap on-dark" aria-labelledby="titulo">
   <div class="hero__text">
     <h1 id="titulo" class="hero__title">
-      <span class="line hero__brand" style="--i:0"><span>Heynow</span></span>
-      <span class="line" style="--i:1"><span>Partner</span></span>
+      <span class="line hero__brand" style="--i:0"><span>XTT</span></span>
+      <span class="line" style="--i:1"><span>CX</span></span>
       <span class="line" style="--i:2"><span>Academy</span></span>
       <span class="line hero__year" style="--i:3"><span>{event.year}</span></span>
     </h1>
-    <p class="hero__tagline">{event.tagline}</p>
+    <p class="hero__tagline">
+      {event.taglines.map((t) => <span>{t}</span>)}
+    </p>
 
     <dl class="facts">
       <div>
@@ -40,7 +42,7 @@ import Calendar from './Calendar.astro';
       </div>
     </dl>
 
-    <a class="btn hero__cta" href="#registro">Asegura tu lugar</a>
+    <a class="btn hero__cta" href="#registro">{event.cta}</a>
   </div>
 
   <div class="hero__cal">
@@ -62,7 +64,7 @@ import Calendar from './Calendar.astro';
   }
   .top__cta {
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
     color: #fff;
     text-decoration: none;
     padding: 0.7rem 1rem;
@@ -157,12 +159,15 @@ import Calendar from './Calendar.astro';
     }
   }
 
+  /* Tres frases cortas, una por línea */
   .hero__tagline {
     margin-top: clamp(1.5rem, 3vw, 2.25rem);
-    max-width: 30ch;
     font-size: var(--step-1);
     line-height: 1.4;
     color: #e6e6ea;
+  }
+  .hero__tagline span {
+    display: block;
   }
 
   .facts {
@@ -179,7 +184,7 @@ import Calendar from './Calendar.astro';
   }
   .facts dd {
     margin: 0.15rem 0 0;
-    font-weight: 500;
+    font-weight: 700;
   }
 
   .hero__cta {
