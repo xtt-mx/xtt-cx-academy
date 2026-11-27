@@ -12,8 +12,18 @@ const SHEET_NAME = 'Registros';
 const SEND_CONFIRMATION = true; // envía un correo de confirmación al partner registrado
 const EVENT_NAME = 'XTT CX Academy 2027';
 
+// Una columna con casilla por sesión. `key` es el prefijo que manda la landing ("6 ene: Five9").
+const SESSIONS = [
+  { key: '6 ene', header: 'Día 1 · 6 ene (Five9)' },
+  { key: '7 ene', header: 'Día 2 · 7 ene (Heynow + Khomp)' },
+  { key: '14 ene', header: 'Día 3 · 14 ene (Ecosistema XTT)' },
+];
+const FIRST_SESSION_COL = 8; // columna H
+
 const HEADERS = [
-  'Fecha de registro', 'Nombre', 'Email', 'Empresa', 'Cargo', 'País', 'Teléfono', 'Sesiones', 'Origen',
+  'Fecha de registro', 'Nombre', 'Email', 'Empresa', 'Cargo', 'País', 'Teléfono',
+  ...SESSIONS.map((s) => s.header),
+  'Origen',
 ];
 
 function doPost(e) {
@@ -28,12 +38,21 @@ function doPost(e) {
     if (missing.length) return json({ result: 'error', error: 'missing:' + missing.join(',') });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return json({ result: 'error', error: 'invalid-email' });
 
+    // "6 ene: Five9 | 7 ene: Heynow + Khomp" → [true, true, false]
+    const chosen = String(p.sesiones).split('|').map((s) => s.split(':')[0].trim());
+    const flags = SESSIONS.map((s) => chosen.includes(s.key));
+
     const sheet = getSheet();
     sheet.appendRow([
       new Date(),
       clean(p.nombre), clean(p.email).toLowerCase(), clean(p.empresa), clean(p.cargo),
-      clean(p.pais), asText(p.telefono), clean(p.sesiones), clean(p.origen),
+      clean(p.pais), asText(p.telefono),
+      ...flags,
+      clean(p.origen),
     ]);
+    // Muestra las sesiones como casillas marcadas / sin marcar
+    const row = sheet.getLastRow();
+    sheet.getRange(row, FIRST_SESSION_COL, 1, SESSIONS.length).insertCheckboxes().setValues([flags]);
 
     // Si el correo falla (p. ej. cuota diaria), el registro ya quedó guardado.
     if (SEND_CONFIRMATION) {
